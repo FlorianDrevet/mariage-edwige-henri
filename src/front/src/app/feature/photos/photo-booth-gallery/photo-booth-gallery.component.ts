@@ -8,8 +8,9 @@ import {PHOTO_BOOTH_FILES} from './photo-booth-images';
   styleUrl: './photo-booth-gallery.component.scss'
 })
 export class PhotoBoothGalleryComponent {
-  readonly photos = PHOTO_BOOTH_FILES.map(fileName => ({
-    fileName,
-    url: 'assets/pictures/photo-booth/' + fileName
+  readonly photos = PHOTO_BOOTH_FILES.map((fileName, index) => ({
+    urlImage: 'assets/pictures/photo-booth/' + fileName,
+    downloadName: fileName,
+    alt: 'Photo du Photo Booth n° ' + (index + 1)
   }));
 }

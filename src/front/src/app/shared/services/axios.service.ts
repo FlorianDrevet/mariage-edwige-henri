@@ -81,7 +81,12 @@ export class AxiosService {
     return this.executeRequest(method, url, data, headers, isFormFile, true);
   }
 
-  private executeRequest(method: MethodEnum, url: string, data: any, headers: Record<string, string>, isFormFile: boolean, allowRetry: boolean): Promise<any> {
+  public requestBlob(url: string, data: object): Promise<Blob> {
+    if (!this.isBrowser) return new Promise(() => {});
+    return this.executeRequest(MethodEnum.GET, url, data, {}, false, true, 'blob');
+  }
+
+  private executeRequest(method: MethodEnum, url: string, data: any, headers: Record<string, string>, isFormFile: boolean, allowRetry: boolean, responseType: 'json' | 'blob' = 'json'): Promise<any> {
     let requestHeaders = {...headers};
 
     const token = this.authService.getAuthToken();
@@ -102,6 +107,7 @@ export class AxiosService {
         url,
         data,
         headers: requestHeaders,
+        responseType,
         params: method === MethodEnum.GET ? data : {}
       }).then(
         response => {
@@ -112,7 +118,7 @@ export class AxiosService {
           if (error.response?.status === 401 && allowRetry) {
             this.attemptRefresh().then(success => {
               if (success) {
-                this.executeRequest(method, url, data, headers, isFormFile, false)
+                this.executeRequest(method, url, data, headers, isFormFile, false, responseType)
                   .then(resolve, reject);
               } else {
                 reject(error);

@@ -25,6 +25,10 @@ export class PicturesApi {
     return this.axiosService.request(MethodEnum.GET, '/pictures-photograph', {});
   }
 
+  public downloadPicture(url: string): Promise<Blob> {
+    return this.axiosService.requestBlob('/pictures/download', {url});
+  }
+
   public deletePicture(id: string): Promise<void> {
     return this.axiosService.request(MethodEnum.DELETE, '/pictures/' + id, {});
   }

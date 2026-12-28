@@ -1,0 +1,27 @@
+<section class="photo-gallery" [class.photo-gallery--landscape]="landscape" [attr.aria-label]="title">
+  <header class="gallery-heading">
+    <h2>{{ title }}</h2>
+    <span>{{ totalCount ?? photos.length }} images</span>
+  </header>
+
+  <div class="gallery-grid">
+    @for (photo of photos; track $index; let index = $index) {
+      <button #galleryPhoto type="button" class="photo-tile" aria-haspopup="dialog"
+              [attr.aria-label]="'Ouvrir la photo ' + (index + 1)"
+              (click)="viewer.openPhoto(index)">
+        <img [src]="photo.urlImage" [alt]="photo.alt || 'Photo ' + (index + 1)"
+             loading="lazy" decoding="async">
+        <span class="tile-expand" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M8 4H4v4m12-4h4v4m0 8v4h-4M4 16v4h4m-4-4 5-5m11-3-5 5M8 4l5 5m3 11-5-5"
+                  stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </button>
+    }
+  </div>
+</section>
+
+<app-photo-viewer #viewer [photos]="photos" [hasMore]="hasMore" [loadingMore]="loadingMore"
+                  [canDelete]="canDelete" [downloadRemote]="downloadRemote" (loadMore)="loadMore.emit()"
+                  (deletePhoto)="deletePhoto.emit($event)" (closed)="focusPhoto($event)"></app-photo-viewer>

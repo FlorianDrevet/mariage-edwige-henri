@@ -20,6 +20,8 @@ import { GiftCategoryPipe } from './pipe/gift-category.pipe';
 import { PhotoListComponent } from './components/photo-list/photo-list.component';
 import { SkeletonPhotoCardComponent } from './components/skeleton-photo-card/skeleton-photo-card.component';
 import { LoaderComponent } from './components/loader/loader.component';
+import { PhotoGalleryComponent } from './components/photo-gallery/photo-gallery.component';
+import { PhotoViewerComponent } from './components/photo-viewer/photo-viewer.component';
 
 @NgModule({
   declarations: [
@@ -33,6 +35,8 @@ import { LoaderComponent } from './components/loader/loader.component';
     NumberInputDirective,
     GiftCategoryPipe,
     PhotoListComponent,
+    PhotoGalleryComponent,
+    PhotoViewerComponent,
     SkeletonPhotoCardComponent,
     LoaderComponent,
   ],
@@ -62,6 +66,7 @@ import { LoaderComponent } from './components/loader/loader.component';
     NumberInputDirective,
     GiftCategoryPipe,
     PhotoListComponent,
+    PhotoGalleryComponent,
     LoaderComponent,
   ]
 })

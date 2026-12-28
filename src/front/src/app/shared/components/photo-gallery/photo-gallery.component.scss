@@ -1,0 +1,113 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.photo-gallery {
+  width: min(1328px, calc(100% - 2 * clamp(1.25rem, 8vw, 5.5rem)));
+  margin: 0 auto;
+  padding: 2rem 0 1rem;
+}
+
+.gallery-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  color: #dabb7f;
+}
+
+.gallery-heading h2 {
+  margin: 0;
+  font-family: GFSDidot, Georgia, serif;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 400;
+}
+
+.gallery-heading span {
+  color: #e8d4a8;
+  font-family: Montserrat, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.photo-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0.3rem;
+  padding: 0;
+  background: #520418;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.photo-gallery--landscape .photo-tile {
+  aspect-ratio: 3 / 2;
+}
+
+.photo-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.photo-tile:hover img {
+  transform: scale(1.035);
+}
+
+.tile-expand {
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.4rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid rgba(218, 187, 127, 0.35);
+  border-radius: 0.3rem;
+  background: rgba(52, 5, 23, 0.82);
+  color: #e8d4a8;
+}
+
+.photo-tile:focus-visible {
+  outline: 2px solid #e8d4a8;
+  outline-offset: 3px;
+}
+
+@media (min-width: 640px) {
+  .gallery-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .gallery-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-tile img {
+    transition: none;
+  }
+}

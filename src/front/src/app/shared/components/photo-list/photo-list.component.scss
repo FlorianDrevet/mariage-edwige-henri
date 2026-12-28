@@ -1,80 +1,9 @@
-.photo-list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-around;
-  padding: 8px;
-  gap: 4px;
-}
-
-.photo-item {
-  margin: 6px;
-  position: relative;
-  animation: fadeIn 0.3s ease-in;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.photo-item img {
-  border-radius: 6px;
-}
-
-.action-buttons-img {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: flex;
-  flex-direction: row;
-  gap: 6px;
-}
-
-.button-delete {
-  background-color: red;
-  border: none;
-  border-radius: 8px;
-  padding: 4px;
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  @apply md:h-[40px] h-[28px] md:w-[40px] w-[28px]
-}
-
-.button-download {
-  background-image: linear-gradient(to right, #dabb7f, #b8954f);
-  border: none;
-  border-radius: 8px;
-  padding: 4px;
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  @apply md:h-[40px] h-[28px] md:w-[40px] w-[28px]
-}
-
-.button-add-favorite {
-  cursor: pointer;
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  @apply md:h-[40px] h-[28px] md:w-[40px] w-[28px]
-}
-
-.button-delete img, .button-download img {
-  width: 75%;
-}
-
-.image-from-wedding {
-  @apply sm:h-[400px] h-auto w-auto
-}
-
 .empty-photos {
   display: flex;
+  width: 100%;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  padding: 48px 0;
+  padding: 3rem 1rem;
+  text-align: center;
 }

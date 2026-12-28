@@ -1,0 +1,72 @@
+<dialog #photoDialog class="photo-viewer" aria-label="Visionneuse de photos"
+        (click)="onDialogClick($event, photoDialog)" (close)="onDialogClosed()"
+        (keydown)="onDialogKeydown($event)">
+  @if (activePhoto; as photo) {
+    <div class="viewer-layout">
+      <header class="viewer-header">
+        <span class="viewer-counter" aria-live="polite">Photo {{ (activeIndex ?? 0) + 1 }} / {{ photos.length }}</span>
+        <button type="button" class="viewer-icon" aria-label="Fermer la visionneuse" autofocus
+                (click)="closePhoto(photoDialog)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="viewer-stage" [class.viewer-stage--single]="photos.length === 1 && !hasMore">
+        @if (photos.length > 1 || hasMore) {
+          <button type="button" class="viewer-icon viewer-side viewer-side--previous"
+                  aria-label="Photo précédente" (click)="navigate(-1)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        }
+        <div class="viewer-image-area" (pointerdown)="onPointerDown($event)"
+             (pointerup)="onPointerUp($event)" (pointercancel)="onPointerCancel()">
+          <img class="viewer-image" [src]="photo.urlImage" [alt]="photo.alt || 'Photo ' + ((activeIndex ?? 0) + 1)"
+               decoding="async" draggable="false">
+        </div>
+        @if (photos.length > 1 || hasMore) {
+          <button type="button" class="viewer-icon viewer-side viewer-side--next"
+                  aria-label="Photo suivante" (click)="navigate(1)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        }
+      </div>
+
+      <footer class="viewer-footer">
+        <div class="viewer-actions">
+          <a class="viewer-download" [href]="photo.urlImage" [download]="downloadName(photo)"
+             (click)="downloadPhoto($event, photo)" [attr.aria-disabled]="downloadPending">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            {{ downloadPending ? 'Téléchargement…' : 'Télécharger' }}
+          </a>
+          @if (canDelete?.(photo)) {
+            <button type="button" class="viewer-delete" (click)="requestDelete(photo, photoDialog)">Supprimer</button>
+          }
+        </div>
+        @if (photos.length > 1 || hasMore) {
+          <div class="viewer-mobile-navigation">
+            <button type="button" class="viewer-icon" aria-label="Photo précédente" (click)="navigate(-1)">‹</button>
+            <button type="button" class="viewer-icon" aria-label="Photo suivante" (click)="navigate(1)">›</button>
+          </div>
+        }
+        @if (loadingMore) {
+          <span class="viewer-counter" role="status">Chargement…</span>
+        }
+        @if (downloadError) {
+          <p class="download-error" role="status">
+            Téléchargement indisponible.
+            <a [href]="photo.urlImage" target="_blank" rel="noopener noreferrer">Ouvrir l’image</a>
+          </p>
+        }
+      </footer>
+    </div>
+  }
+</dialog>

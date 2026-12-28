@@ -4,6 +4,7 @@ import {PicturesApi} from "../../apis/pictures.api";
 import {PictureModel} from "../../models/picture.model";
 import {AuthService} from "../../services/auth.service";
 import {PictureFilterEnum} from "../../enums/pictureFilter.enum";
+import {PhotoGalleryItem} from '../../models/photo-gallery-item.model';
 
 @Component({
   standalone: false,
@@ -17,6 +18,7 @@ export class PhotoListComponent implements OnChanges, OnDestroy {
   pageNumber: number = 1;
   isLoading = false;
   hasNextPage = true;
+  totalCount = 0;
 
   selectedFilter: PictureFilterEnum = PictureFilterEnum.ALL;
   protected readonly PictureFilterEnum = PictureFilterEnum;
@@ -51,6 +53,7 @@ export class PhotoListComponent implements OnChanges, OnDestroy {
       this.pictureApi.getPicturesPhotograph().then((photos) => {
           if (requestVersion !== this.requestVersion) return;
           this.photos = photos;
+          this.totalCount = photos.length;
           this.pageNumber = 1;
           this.hasNextPage = false;
           this.isLoading = false;
@@ -77,6 +80,7 @@ export class PhotoListComponent implements OnChanges, OnDestroy {
           ))
         );
         this.hasNextPage = response.hasNextPage;
+        this.totalCount = response.totalCount;
         this.pageNumber++;
         this.isLoading = false;
         this.cdr.detectChanges();
@@ -92,18 +96,20 @@ export class PhotoListComponent implements OnChanges, OnDestroy {
     this.photos = [];
     this.pageNumber = 1;
     this.hasNextPage = true;
+    this.totalCount = 0;
     this.isLoading = false;
     this.loadPhotos(filter);
   }
 
-  downloadPicture(picture: PictureModel) {
-    if (!this.isBrowser) return;
-    const link = this.document.createElement('a');
-    link.href = picture.urlImage;
-    link.download =  "photo_mariage." + picture.urlImage.substring(picture.urlImage.lastIndexOf('.'));
-    this.document.body.appendChild(link);
-    link.click();
-    this.document.body.removeChild(link);
+  readonly canDeletePhoto = (photo: PhotoGalleryItem): boolean =>
+    !!photo.id && (this.AuthService.isAdmin() || this.AuthService.Name === photo.username);
+
+  readonly downloadRemote = (photo: PhotoGalleryItem): Promise<Blob> =>
+    this.pictureApi.downloadPicture(photo.urlImage);
+
+  deleteGalleryPhoto(photo: PhotoGalleryItem): void {
+    const picture = this.photos.find(item => item.id === photo.id);
+    if (picture) this.deletePicture(picture);
   }
 
   deletePicture(picture: PictureModel) {

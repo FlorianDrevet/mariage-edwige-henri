@@ -125,6 +125,18 @@ public static class PicturesController
                 .RequireAuthorization()
                 .WithOpenApi();
 
+            endpoints.MapGet("/pictures/download",
+                    async (string url, IBlobService blobService, CancellationToken cancellationToken) =>
+                    {
+                        var picture = await blobService.GetPictureDownloadAsync(url, cancellationToken);
+                        return picture is { } download
+                            ? Results.Stream(download.Content, "application/octet-stream", download.FileName)
+                            : Results.NotFound();
+                    })
+                .WithName("DownloadPicture")
+                .RequireAuthorization()
+                .WithOpenApi();
+
             endpoints.MapGet("/pictures/took-by-user",
                     async (IMediator mediator, IMapper mapper, HttpContext httpContext, int pageNumber = 1, int pageSize = 10) =>
                     {

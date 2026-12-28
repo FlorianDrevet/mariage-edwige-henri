@@ -1,14 +1,1 @@
-<section class="booth-gallery" aria-label="Galerie Photo Booth">
-  @for (photo of photos; track photo.fileName; let index = $index) {
-    <figure class="booth-photo">
-      <a class="photo-preview" [href]="photo.url" target="_blank" rel="noopener noreferrer"
-         [attr.aria-label]="'Ouvrir la photo Photo Booth n° ' + (index + 1) + ' dans un nouvel onglet'">
-        <img [src]="photo.url" [alt]="'Photo du Photo Booth n° ' + (index + 1)" loading="lazy" decoding="async">
-      </a>
-      <a class="photo-download" [href]="photo.url" [download]="photo.fileName"
-         [attr.aria-label]="'Télécharger la photo Photo Booth n° ' + (index + 1)">
-        <img src="assets/icons/telecharger.png" alt="" width="18" height="18">
-      </a>
-    </figure>
-  }
-</section>
+<app-photo-gallery [photos]="photos" title="Galerie Photo Booth" [landscape]="true"></app-photo-gallery>
