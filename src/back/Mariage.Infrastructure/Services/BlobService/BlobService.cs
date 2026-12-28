@@ -41,11 +41,6 @@ public class BlobService(
         await blobClient.DeleteIfExistsAsync();
     }
 
-    public async Task<List<string>> GetAllFilesPhotoBoothAsync()
-    {
-        return await GetAllFilesBlobAsync(blobStorageSettings.Value.ContainerPicturePhotoBoothsName);
-    }
-
     public async Task<List<string>> GetAllFilesPhotgraphAsync()
     {
         return await GetAllFilesBlobAsync(blobStorageSettings.Value.ContainerPicturePhotographName);

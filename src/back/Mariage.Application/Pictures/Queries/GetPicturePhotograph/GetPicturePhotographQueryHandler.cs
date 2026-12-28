@@ -4,7 +4,7 @@ using Mariage.Application.Common.Interfaces.Services;
 using Mariage.Application.Pictures.Common;
 using MediatR;
 
-namespace Mariage.Application.Pictures.Queries.GetPicturePhotoBooth;
+namespace Mariage.Application.Pictures.Queries.GetPicturePhotograph;
 
 public class GetPicturePhotographQueryHandler(IMapper mapper, IBlobService blobService)
     : IRequestHandler<GetPicturePhotographQuery, ErrorOr<List<PicturePhotographResult>>>

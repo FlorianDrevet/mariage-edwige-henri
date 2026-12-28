@@ -52,8 +52,5 @@ public class PictureMappingConfig : IRegister
         config.NewConfig<(Guid PictureId, Guid User), RemovePictureFromFavoritesCommand>()
             .Map(dest => dest.UserId, src => UserId.Create(src.User))
             .Map(dest => dest.PictureId, src => PictureId.Create(src.PictureId));
-
-        config.NewConfig<string, PicturePhotoBoothResult>()
-            .Map(dest => dest.UrlImage, src => src);
     }
 }

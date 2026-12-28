@@ -15,9 +15,9 @@ export class PhotosMariageComponent implements OnInit {
   constructor(protected AuthService: AuthService, protected picturesApi: PicturesApi) {
   }
 
-  selectedFilter: PictureFilterEnum = PictureFilterEnum.ALL;
+  selectedFilter: PictureFilterEnum = PictureFilterEnum.PHOTO_BOOTH;
 
-  @ViewChild(PhotoListComponent) photoListComponent!: PhotoListComponent;
+  @ViewChild(PhotoListComponent) photoListComponent?: PhotoListComponent;
 
   daysLeft: number = 0;
   targetDate: Date = new Date(environment['date_wedding']);
@@ -28,18 +28,25 @@ export class PhotosMariageComponent implements OnInit {
     this.daysLeft = Math.ceil(difference / (1000 * 60 * 60 * 24));
   }
 
-  onFileSelected(event: any) {
-    const file = event.target.files[0];
+  onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
     const formData = new FormData();
     formData.append('ImageFile', file);
-    this.picturesApi.uploadPicture(formData).then((r) => {
-      this.photoListComponent.Reset(this.selectedFilter);
-    })
+    input.value = '';
+    this.picturesApi.uploadPicture(formData).then(() => {
+      if (this.selectedFilter === PictureFilterEnum.ALL) {
+        this.photoListComponent?.Reset(PictureFilterEnum.ALL);
+      } else {
+        this.selectedFilter = PictureFilterEnum.ALL;
+      }
+    });
   }
 
   onFilterChange(filter: PictureFilterEnum) {
+    if (this.selectedFilter === filter) return;
     this.selectedFilter = filter;
-    this.photoListComponent.Reset(filter);
   }
 
   protected readonly PictureFilterEnum = PictureFilterEnum;

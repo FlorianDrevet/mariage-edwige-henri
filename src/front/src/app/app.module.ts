@@ -35,6 +35,7 @@ import { PhotosComponent } from './feature/mariage/timeline/photos/photos.compon
 import { MariesComponent } from './feature/maries/maries.component';
 import { ContactComponent } from './feature/contact/contact.component';
 import {PhotosMariageComponent} from "./feature/photos/photos.component";
+import {PhotoBoothGalleryComponent} from "./feature/photos/photo-booth-gallery/photo-booth-gallery.component";
 import { TimelineMariageComponent } from './feature/mariage/timeline-mariage/timeline-mariage.component';
 import { TimelineMariageMobileComponent } from './feature/mariage/timeline-mariage-mobile/timeline-mariage-mobile.component';
 import { ExplanationModalComponent } from './feature/mariage/explanation-modal/explanation-modal.component';
@@ -58,6 +59,7 @@ import {AppInsightsService} from "./shared/services/app-insights.service";
     MariesComponent,
     ContactComponent,
     PhotosMariageComponent,
+    PhotoBoothGalleryComponent,
     TimelineMariageComponent,
     TimelineMariageMobileComponent,
     ExplanationModalComponent

@@ -3,7 +3,6 @@ import {AxiosService} from "../services/axios.service";
 import {MethodEnum} from "../enums/method.enum";
 import {PictureModel} from "../models/picture.model";
 import {PaginatedResponse} from "../models/paginated-response.model";
-import {PhotoBoothModel} from "../models/phoroBooth.model";
 
 @Injectable({
   providedIn: 'root'
@@ -20,10 +19,6 @@ export class PicturesApi {
       "pageNumber": pageNumber,
       "pageSize": PicturesApi.pageSize
     });
-  }
-
-  public getPicturesPhotoBooth(): Promise<PictureModel[]> {
-    return this.axiosService.request(MethodEnum.GET, '/pictures-photo-booth', {});
   }
 
   public getPicturesPhotograph(): Promise<PictureModel[]> {

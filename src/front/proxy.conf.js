@@ -20,7 +20,6 @@ const apiRoutes = [
   '/auth',
   '/wedding-list',
   '/pictures',
-  '/pictures-photo-booth',
   '/pictures-photograph',
   '/user-infos',
   '/accommodations',

@@ -1,6 +1,6 @@
 export enum PictureFilterEnum {
   PHOTOGRAPH = 'photograph',
   ALL = 'all',
-  OWN = 'own',
+  PHOTO_BOOTH = 'photo-booth',
   FAVORITE = 'favorite',
 }

@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, HostListener, Inject, OnInit, PLATFORM_ID} from '@angular/core';
+import {ChangeDetectorRef, Component, HostListener, Inject, Input, OnChanges, OnDestroy, PLATFORM_ID} from '@angular/core';
 import {isPlatformBrowser, DOCUMENT} from '@angular/common';
 import {PicturesApi} from "../../apis/pictures.api";
 import {PictureModel} from "../../models/picture.model";
@@ -11,7 +11,8 @@ import {PictureFilterEnum} from "../../enums/pictureFilter.enum";
   templateUrl: './photo-list.component.html',
   styleUrl: './photo-list.component.scss'
 })
-export class PhotoListComponent implements OnInit{
+export class PhotoListComponent implements OnChanges, OnDestroy {
+  @Input() filter: PictureFilterEnum = PictureFilterEnum.ALL;
   photos: PictureModel[] = [];
   pageNumber: number = 1;
   isLoading = false;
@@ -21,6 +22,7 @@ export class PhotoListComponent implements OnInit{
   protected readonly PictureFilterEnum = PictureFilterEnum;
 
   private isBrowser: boolean;
+  private requestVersion = 0;
 
   constructor(private pictureApi: PicturesApi,
               protected AuthService: AuthService,
@@ -30,8 +32,12 @@ export class PhotoListComponent implements OnInit{
     this.isBrowser = isPlatformBrowser(this.platformId);
   }
 
-  ngOnInit() {
-    this.loadPhotos(PictureFilterEnum.ALL);
+  ngOnChanges() {
+    this.Reset(this.filter);
+  }
+
+  ngOnDestroy() {
+    this.requestVersion++;
   }
 
   loadPhotos(filter: PictureFilterEnum) {
@@ -39,28 +45,18 @@ export class PhotoListComponent implements OnInit{
 
     if (this.isLoading || !this.hasNextPage) return;
     this.isLoading = true;
+    const requestVersion = this.requestVersion;
 
-    if(filter === PictureFilterEnum.OWN) {
-      this.pictureApi.getPicturesPhotoBooth().then((photos) => {
-        this.photos = photos;
-        this.pageNumber = 1;
-        this.hasNextPage = false;
-        this.isLoading = false;
-        this.cdr.detectChanges();
-        }).catch(() => {
-          this.isLoading = false;
-          this.cdr.detectChanges();
-        });
-      return;
-    }
     if(filter === PictureFilterEnum.PHOTOGRAPH) {
       this.pictureApi.getPicturesPhotograph().then((photos) => {
+          if (requestVersion !== this.requestVersion) return;
           this.photos = photos;
           this.pageNumber = 1;
           this.hasNextPage = false;
           this.isLoading = false;
           this.cdr.detectChanges();
         }).catch(() => {
+          if (requestVersion !== this.requestVersion) return;
           this.isLoading = false;
           this.cdr.detectChanges();
         });
@@ -73,6 +69,7 @@ export class PhotoListComponent implements OnInit{
     }
 
     this.pictureApi.getPictures(this.pageNumber, url).then((response) => {
+        if (requestVersion !== this.requestVersion) return;
         this.photos = this.photos.concat(response.items);
         this.photos = this.photos.filter((photo, index, self) =>
           index === self.findIndex((t) => (
@@ -84,12 +81,14 @@ export class PhotoListComponent implements OnInit{
         this.isLoading = false;
         this.cdr.detectChanges();
       }).catch(() => {
+        if (requestVersion !== this.requestVersion) return;
         this.isLoading = false;
         this.cdr.detectChanges();
       });
   }
 
   public Reset(filter: PictureFilterEnum) {
+    this.requestVersion++;
     this.photos = [];
     this.pageNumber = 1;
     this.hasNextPage = true;

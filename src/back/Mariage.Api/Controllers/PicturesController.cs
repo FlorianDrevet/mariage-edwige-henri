@@ -110,21 +110,6 @@ public static class PicturesController
                 .RequireAuthorization()
                 .WithOpenApi();
 
-            endpoints.MapGet("/pictures-photo-booth",
-                    async (IMediator mediator, IMapper mapper) =>
-                    {
-                        var query = new GetPicturePhotoBoothQuery();
-                        var getPictureResult = await mediator.Send(query);
-
-                        return getPictureResult.Match(
-                            getPictureResult => { return Results.Ok(getPictureResult); },
-                            error => error.Result()
-                        );
-                    })
-                .WithName("GetPicturesPhotoBooth")
-                .RequireAuthorization()
-                .WithOpenApi();
-
             endpoints.MapGet("/pictures-photograph",
                     async (IMediator mediator, IMapper mapper) =>
                     {

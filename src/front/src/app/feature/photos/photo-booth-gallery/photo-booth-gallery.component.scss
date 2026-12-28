@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.booth-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 1rem;
+  padding: 1.5rem clamp(0.75rem, 3vw, 2rem);
+}
+
+.booth-photo {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(218, 187, 127, 0.45);
+  border-radius: 0.6rem;
+  background: #520418;
+  box-shadow: 0 3px 12px rgba(34, 0, 10, 0.18);
+}
+
+.photo-preview {
+  display: block;
+  aspect-ratio: 4 / 3;
+}
+
+.photo-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.photo-download {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #e8d4a8;
+  border-radius: 0.4rem;
+  background: linear-gradient(135deg, #e8d4a8, #b8954f);
+}
+
+.photo-preview:focus-visible,
+.photo-download:focus-visible {
+  outline: 2px solid #e8d4a8;
+  outline-offset: -3px;
+}
