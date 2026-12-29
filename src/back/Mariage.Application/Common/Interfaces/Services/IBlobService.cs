@@ -6,6 +6,7 @@ public interface IBlobService
     public Task<string> UploadPictureAsync(Stream fileStream, string fileName);
     public Task DeleteFileAsync(string fileName);
     public Task<List<string>> GetAllFilesPhotgraphAsync();
+    public string GetPictureCdnUrl(string pictureUrl);
 
     /// <summary>
     /// Opens a picture from one of the configured picture containers for download.

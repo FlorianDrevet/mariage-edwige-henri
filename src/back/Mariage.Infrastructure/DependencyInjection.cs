@@ -53,6 +53,8 @@ public static class DependencyInjection
             builderConfiguration.Bind(BlobSettings.SectionName, blobSettings);
 
             services.AddSingleton(Options.Create(blobSettings));
+            services.AddHttpClient(nameof(BlobService), client => client.Timeout = TimeSpan.FromSeconds(10))
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
             services.AddSingleton<IBlobService, BlobService>();
             return services;
         }

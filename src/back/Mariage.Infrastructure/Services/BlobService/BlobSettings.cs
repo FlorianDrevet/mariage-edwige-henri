@@ -9,4 +9,5 @@ public class BlobSettings
     public string ConnectionStringPictures { get; init; } = null!;
     public string ContainerPicturesName { get; init; } = null!;
     public string ContainerPicturePhotographName { get; init; } = null!;
+    public string? PictureCdnBaseUrl { get; init; }
 }

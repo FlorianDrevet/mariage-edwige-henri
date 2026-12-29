@@ -7,7 +7,8 @@ using Microsoft.Extensions.Options;
 namespace Mariage.Infrastructure.Services.BlobService;
 
 public class BlobService(
-    IOptions<BlobSettings> blobStorageSettings)
+    IOptions<BlobSettings> blobStorageSettings,
+    IHttpClientFactory httpClientFactory)
     : IBlobService
 {
     private readonly BlobServiceClient _blobServiceClient =
@@ -15,6 +16,34 @@ public class BlobService(
 
     private readonly BlobServiceClient _blobServiceClientPictures =
         new BlobServiceClient(blobStorageSettings.Value.ConnectionStringPictures);
+
+    private Uri? PictureCdnUri =>
+        Uri.TryCreate(blobStorageSettings.Value.PictureCdnBaseUrl, UriKind.Absolute, out var uri) &&
+        uri.Scheme == Uri.UriSchemeHttps && uri.UserInfo.Length == 0 && uri.AbsolutePath == "/" &&
+        uri.Query.Length == 0 && uri.Fragment.Length == 0 ? uri : null;
+
+    public string GetPictureCdnUrl(string pictureUrl)
+    {
+        var cdn = PictureCdnUri;
+        if (cdn is null || !Uri.TryCreate(pictureUrl, UriKind.Absolute, out var picture) ||
+            picture.Query.Length != 0 || picture.Fragment.Length != 0 || picture.UserInfo.Length != 0)
+        {
+            return pictureUrl;
+        }
+
+        var containers = new[]
+        {
+            _blobServiceClientPictures.GetBlobContainerClient(blobStorageSettings.Value.ContainerPicturesName),
+            _blobServiceClientPictures.GetBlobContainerClient(blobStorageSettings.Value.ContainerPicturePhotographName)
+        };
+
+        return containers.Any(container =>
+            string.Equals(picture.GetLeftPart(UriPartial.Authority), container.Uri.GetLeftPart(UriPartial.Authority),
+                StringComparison.OrdinalIgnoreCase) &&
+            picture.AbsolutePath.StartsWith(container.Uri.AbsolutePath.TrimEnd('/') + "/", StringComparison.Ordinal))
+            ? cdn.GetLeftPart(UriPartial.Authority) + picture.AbsolutePath
+            : pictureUrl;
+    }
 
     public async Task<string> UploadFileAsync(Stream fileStream, string fileName)
     {
@@ -57,6 +86,16 @@ public class BlobService(
             return null;
         }
 
+        Uri? cdnDownload = null;
+        if (PictureCdnUri is { } cdn && pictureUri.UserInfo.Length == 0 && pictureUri.Query.Length == 0 &&
+            pictureUri.Fragment.Length == 0 &&
+            string.Equals(pictureUri.GetLeftPart(UriPartial.Authority), cdn.GetLeftPart(UriPartial.Authority),
+                StringComparison.OrdinalIgnoreCase))
+        {
+            cdnDownload = pictureUri;
+            pictureUri = new Uri(_blobServiceClientPictures.Uri, pictureUri.AbsolutePath);
+        }
+
         var containers = new[]
         {
             _blobServiceClientPictures.GetBlobContainerClient(blobStorageSettings.Value.ContainerPicturesName),
@@ -87,6 +126,17 @@ public class BlobService(
 
             try
             {
+                if (cdnDownload is not null)
+                {
+                    try
+                    {
+                        using var client = httpClientFactory.CreateClient(nameof(BlobService));
+                        return (await client.GetStreamAsync(cdnDownload, cancellationToken), Path.GetFileName(blobName));
+                    }
+                    catch (HttpRequestException) { }
+                    catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { }
+                }
+
                 var response = await container.GetBlobClient(blobName)
                     .DownloadStreamingAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
                 return (response.Value.Content, Path.GetFileName(blobName));

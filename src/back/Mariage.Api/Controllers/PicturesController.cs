@@ -53,7 +53,7 @@ public static class PicturesController
                         return createPictureResult.Match(
                             createPictureResult =>
                             {
-                                var user = mapper.Map<PictureResponse>(createPictureResult);
+                                var user = WithCdn(mapper.Map<PictureResponse>(createPictureResult), blobService);
                                 return Results.Ok(user);
                             },
                             error => error.Result());
@@ -84,7 +84,7 @@ public static class PicturesController
                 .WithOpenApi();
 
             endpoints.MapGet("/pictures",
-                    async (IMediator mediator, IMapper mapper, int pageNumber = 1, int pageSize = 10) =>
+                    async (IMediator mediator, IMapper mapper, IBlobService blobService, int pageNumber = 1, int pageSize = 10) =>
                     {
                         var query = new GetPictureQuery(pageNumber, pageSize);
                         var getPictureResult = await mediator.Send(query);
@@ -92,7 +92,8 @@ public static class PicturesController
                         return getPictureResult.Match(
                             paginatedResult =>
                             {
-                                var pictures = mapper.Map<List<PictureResponse>>(paginatedResult.Items);
+                                var pictures = mapper.Map<List<PictureResponse>>(paginatedResult.Items)
+                                    .Select(picture => WithCdn(picture, blobService)).ToList();
                                 var response = new PaginatedResponse<PictureResponse>(
                                     pictures,
                                     paginatedResult.PageNumber,
@@ -111,13 +112,14 @@ public static class PicturesController
                 .WithOpenApi();
 
             endpoints.MapGet("/pictures-photograph",
-                    async (IMediator mediator, IMapper mapper) =>
+                    async (IMediator mediator, IBlobService blobService) =>
                     {
                         var query = new GetPicturePhotographQuery();
                         var getPictureResult = await mediator.Send(query);
 
                         return getPictureResult.Match(
-                            getPictureResult => { return Results.Ok(getPictureResult); },
+                            getPictureResult => Results.Ok(getPictureResult.Select(picture =>
+                                picture with { UrlImage = blobService.GetPictureCdnUrl(picture.UrlImage) })),
                             error => error.Result()
                         );
                     })
@@ -138,7 +140,7 @@ public static class PicturesController
                 .WithOpenApi();
 
             endpoints.MapGet("/pictures/took-by-user",
-                    async (IMediator mediator, IMapper mapper, HttpContext httpContext, int pageNumber = 1, int pageSize = 10) =>
+                    async (IMediator mediator, IMapper mapper, IBlobService blobService, HttpContext httpContext, int pageNumber = 1, int pageSize = 10) =>
                     {
                         var userId = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                         if (userId == null)
@@ -152,7 +154,8 @@ public static class PicturesController
                         return getPictureResult.Match(
                             paginatedResult =>
                             {
-                                var pictures = mapper.Map<List<PictureResponse>>(paginatedResult.Items);
+                                var pictures = mapper.Map<List<PictureResponse>>(paginatedResult.Items)
+                                    .Select(picture => WithCdn(picture, blobService)).ToList();
                                 var response = new PaginatedResponse<PictureResponse>(
                                     pictures,
                                     paginatedResult.PageNumber,
@@ -171,7 +174,7 @@ public static class PicturesController
                 .WithOpenApi();
 
             endpoints.MapGet("/pictures/favorites",
-                    async (IMediator mediator, IMapper mapper, HttpContext httpContext, int pageNumber = 1, int pageSize = 10) =>
+                    async (IMediator mediator, IMapper mapper, IBlobService blobService, HttpContext httpContext, int pageNumber = 1, int pageSize = 10) =>
                     {
                         var userId = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                         if (userId == null)
@@ -185,7 +188,8 @@ public static class PicturesController
                         return getPictureResult.Match(
                             paginatedResult =>
                             {
-                                var pictures = mapper.Map<List<PictureResponse>>(paginatedResult.Items);
+                                var pictures = mapper.Map<List<PictureResponse>>(paginatedResult.Items)
+                                    .Select(picture => WithCdn(picture, blobService)).ToList();
                                 var response = new PaginatedResponse<PictureResponse>(
                                     pictures,
                                     paginatedResult.PageNumber,
@@ -246,4 +250,7 @@ public static class PicturesController
                 .WithOpenApi();
         });
     }
+
+    private static PictureResponse WithCdn(PictureResponse picture, IBlobService blobService) =>
+        picture with { UrlImage = blobService.GetPictureCdnUrl(picture.UrlImage) };
 }
